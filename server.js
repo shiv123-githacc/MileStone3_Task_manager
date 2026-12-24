@@ -1,36 +1,30 @@
 
+require("dotenv").config();
+
 // 1. Initialise Express
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 
 const app = express();
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 // 2. JSON Middleware
 app.use(express.json());
 
 // 3. Enable CORS
 const corsOption = {
-    origin: ["http://localhost:3000"],
+    origin: [
+        "http://localhost:3000",
+        process.env.FRONTEND_URL
+    ].filter(Boolean),
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"]
 };
 
 app.use(cors(corsOption));
 
-// 4. Connect to MongoDB Atlas
-mongoose.connect("mongodb+srv://shivanisrajesh007_db_user:<db_password>@taskmanager.sb6lbvl.mongodb.net/Task_management")
-    .then(() => {
-        console.log("MongoDB connected successfully!");
-
-        app.listen(PORT, () => {
-            console.log(`Server running on port ${PORT}`);
-        });
-    })
-    .catch(err => console.log(err));
-
-// 5. Create Task Schema
+// 4. Create Task Schema
 const taskSchema = new mongoose.Schema({
     title: String,
     description: String,
@@ -41,15 +35,15 @@ const taskSchema = new mongoose.Schema({
     timestamps: true
 });
 
-// 6. Create Task Model
+// 5. Create Task Model
 const Task = mongoose.model("Task", taskSchema, "task");
 
-// 7. Health Check
+// 6. Health Check
 app.get("/", (req, res) => {
-    res.send("Task Management app is running successfully with MongoDB.");
+    res.send("Task Management app is running successfully with MongoDB Atlas.");
 });
 
-// 8. Add Task
+// 7. Add Task
 app.post("/task", async (req, res) => {
     try {
         const task = new Task(req.body);
@@ -63,7 +57,7 @@ app.post("/task", async (req, res) => {
     }
 });
 
-// 9. Fetch All Tasks
+// 8. Fetch All Tasks
 app.get("/task", async (req, res) => {
     try {
         const output = await Task.find();
@@ -74,7 +68,7 @@ app.get("/task", async (req, res) => {
     }
 });
 
-// 10. Fetch Task by ID
+// 9. Fetch Task by ID
 app.get("/task/:id", async (req, res) => {
     try {
         const task = await Task.findById(req.params.id);
@@ -92,7 +86,7 @@ app.get("/task/:id", async (req, res) => {
     }
 });
 
-// 11. Delete Task by ID
+// 10. Delete Task by ID
 app.delete("/task/:id", async (req, res) => {
     try {
         const result = await Task.findByIdAndDelete(req.params.id);
@@ -112,7 +106,7 @@ app.delete("/task/:id", async (req, res) => {
     }
 });
 
-// 12. PATCH Task by ID
+// 11. PATCH Task by ID
 app.patch("/task/:id", async (req, res) => {
     try {
         const updatedTask = await Task.findByIdAndUpdate(
@@ -139,7 +133,7 @@ app.patch("/task/:id", async (req, res) => {
     }
 });
 
-// 13. Get Tasks by Status
+// 12. Get Tasks by Status
 app.get("/tasksbyStatus", async (req, res) => {
     try {
         const status = req.query.status;
@@ -160,7 +154,7 @@ app.get("/tasksbyStatus", async (req, res) => {
     }
 });
 
-// 14. Get Tasks by Priority
+// 13. Get Tasks by Priority
 app.get("/tasksbyPriority", async (req, res) => {
     try {
         const priority = req.query.priority;
@@ -181,7 +175,7 @@ app.get("/tasksbyPriority", async (req, res) => {
     }
 });
 
-// 15. Sort Tasks by Created Date
+// 14. Sort Tasks by Created Date
 app.get("/tasksSort", async (req, res) => {
     try {
         let tasks;
@@ -205,7 +199,7 @@ app.get("/tasksSort", async (req, res) => {
     }
 });
 
-// 16. Count Total Tasks
+// 15. Count Total Tasks
 app.get("/tasksStats", async (req, res) => {
     try {
         const output = await Task.countDocuments();
@@ -216,7 +210,7 @@ app.get("/tasksStats", async (req, res) => {
     }
 });
 
-// 17. Limit and Skip Tasks
+// 16. Limit and Skip Tasks
 app.get("/tasksLimit", async (req, res) => {
     try {
         const limit = Math.max(1, Number(req.query.limit) || 5);
@@ -232,3 +226,17 @@ app.get("/tasksLimit", async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 });
+
+// 17. Connect MongoDB Atlas and Start Server
+mongoose.connect(process.env.MONGO_URI)
+    .then(() => {
+        console.log("MongoDB Atlas connected successfully!");
+
+        app.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
+        });
+    })
+    .catch(err => {
+        console.error("MongoDB connection error:", err);
+        process.exit(1);
+    });
