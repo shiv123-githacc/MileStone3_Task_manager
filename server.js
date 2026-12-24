@@ -19,8 +19,8 @@ const corsOption = {
 
 app.use(cors(corsOption));
 
-// 4. Connect to MongoDB
-mongoose.connect("mongodb://localhost:27017/Task_management")
+// 4. Connect to MongoDB Atlas
+mongoose.connect("mongodb+srv://shivanisrajesh007_db_user:<db_password>@taskmanager.sb6lbvl.mongodb.net/Task_management")
     .then(() => {
         console.log("MongoDB connected successfully!");
 
